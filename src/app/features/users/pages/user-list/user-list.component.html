@@ -1,0 +1,79 @@
+<h2>Gestión de Usuarios</h2>
+
+<div class="actions">
+  <button (click)="openCreateForm()">➕ Crear Usuario</button>
+
+  <button (click)="setFilter('ALL')">Todos</button>
+  <button (click)="setFilter('ACTIVE')">Activos</button>
+  <button (click)="setFilter('INACTIVE')">Inactivos</button>
+</div>
+
+<!-- FORMULARIO -->
+<div *ngIf="showForm" class="form-container">
+  <h3>{{ selectedUser?.id ? 'Editar Usuario' : 'Nuevo Usuario' }}</h3>
+
+  <form #userForm="ngForm" (ngSubmit)="saveUser()">
+    <label class="status-checkbox">
+      <input type="checkbox" [(ngModel)]="selectedUser!.active" name="active" />
+      Usuario activo
+    </label>
+
+    <input name="name" #name="ngModel" [(ngModel)]="selectedUser!.name" placeholder="Nombre" required />
+    <span *ngIf="name.invalid && name.touched" class="error-msg">El nombre es requerido</span>
+
+    <input name="email" #email="ngModel" type="email" [(ngModel)]="selectedUser!.email" placeholder="Email" required email />
+    <span *ngIf="email.invalid && email.touched" class="error-msg">
+      {{ email.errors?.['required'] ? 'El email es requerido' : 'Formato de email inválido' }}
+    </span>
+
+    <input name="phone" #phone="ngModel" [(ngModel)]="selectedUser!.phone" placeholder="Teléfono" required pattern="^[0-9]+$" />
+    <span *ngIf="phone.invalid && phone.touched" class="error-msg">
+      {{ phone.errors?.['required'] ? 'El teléfono es requerido' : 'Solo se permiten números' }}
+    </span>
+
+    <input name="avatar" [(ngModel)]="selectedUser!.avatar" placeholder="URL Avatar" />
+
+    <div class="form-buttons">
+      <button type="submit" [disabled]="userForm.invalid">Guardar</button>
+      <button type="button" (click)="cancel()">Cancelar</button>
+    </div>
+  </form>
+</div>
+<!-- TABLA -->
+<table class="user-table" *ngIf="!showForm">
+  <thead>
+    <tr>
+      <th>Avatar</th>
+      <th>Nombre</th>
+      <th>Email</th>
+      <th>Teléfono</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr *ngFor="let user of filteredUsers">
+      <td>
+        <img [src]="user.avatar" width="40" height="40" style="border-radius: 50%" />
+      </td>
+      <td>{{ user.name }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.phone }}</td>
+      <td>
+        <span [style.color]="user.active ? 'green' : 'red'">
+          {{ user.active ? 'Activo' : 'Inactivo' }}
+        </span>
+      </td>
+      <td>
+        <button (click)="editUser(user)">Editar</button>
+        <button (click)="toggleStatus(user)">
+    {{ user.active ? 'Desactivar' : 'Activar' }}
+  </button>
+        <button class="delete" (click)="deleteUserById(user)">
+    Eliminar
+  </button>
+</td>
+    </tr>
+  </tbody>
+</table>

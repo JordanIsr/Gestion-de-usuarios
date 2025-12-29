@@ -1,7 +1,9 @@
 export interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
-  role: string;
+  phone: string;
+  avatar: string;
+  role: 'ADMIN' | 'USER';
   active: boolean;
 }
